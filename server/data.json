@@ -1,0 +1,59 @@
+[
+  {
+    "id": "FYN-1053",
+    "outlet": "Velachery",
+    "vendor": "ABC Suppliers",
+    "invoiceNumber": "ABC-901",
+    "date": "2026-12-23",
+    "amount": 12500,
+    "category": "Groceries",
+    "status": "approved",
+    "submittedBy": "Outlet Manager",
+    "note": "",
+    "createdAt": "2026-12-23T13:01:14.687Z",
+    "reviewComment": "",
+    "reviewedAt": "2026-12-23T13:06:04.097Z"
+  },
+  {
+    "id": "FYN-1048",
+    "outlet": "Velachery",
+    "vendor": "Metro Cash & Carry",
+    "invoiceNumber": "MCC-88421",
+    "date": "2026-12-21",
+    "amount": 8500,
+    "category": "Groceries",
+    "status": "approved",
+    "submittedBy": "Arun Kumar",
+    "note": "Weekly kitchen supplies",
+    "createdAt": "2026-12-21T10:20:00.000Z",
+    "reviewComment": "",
+    "reviewedAt": "2026-12-23T13:04:19.611Z"
+  },
+  {
+    "id": "FYN-1047",
+    "outlet": "Adyar",
+    "vendor": "Sri Lakshmi Traders",
+    "invoiceNumber": "SLT-23091",
+    "date": "2026-12-20",
+    "amount": 12400,
+    "category": "Packaging",
+    "status": "approved",
+    "submittedBy": "Priya S",
+    "note": "Takeaway packaging",
+    "createdAt": "2026-12-20T08:30:00.000Z"
+  },
+  {
+    "id": "FYN-1046",
+    "outlet": "OMR",
+    "vendor": "FreshFarm Foods",
+    "invoiceNumber": "FFF-77812",
+    "date": "2026-12-20",
+    "amount": 6200,
+    "category": "Produce",
+    "status": "rejected",
+    "submittedBy": "Karthik R",
+    "note": "Produce order",
+    "reviewComment": "Please attach the itemised bill.",
+    "createdAt": "2026-12-20T07:15:00.000Z"
+  }
+]
