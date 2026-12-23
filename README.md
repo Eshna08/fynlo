@@ -1,205 +1,182 @@
-# Fynlo
-**Purchase approvals for multi-location businesses**
+<div align="center">
 
-Fynlo turns outlet purchase bills into a trackable head-office approval workflow. Teams submit bills, reviewers approve or return them, and duplicate invoices are flagged before a second record is created.
+# 🧾 Fynlo
 
-<p align="left">
-  <a href="https://fynlo-so46.onrender.com"><strong>Live app ↗</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://fynlo-so46.onrender.com/mcp"><strong>Remote MCP endpoint ↗</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Eshna08/fynlo"><strong>Source code ↗</strong></a>
-</p>
+### From outlet bill to head-office decision, in one conversation.
 
-> Built for the Volopay Product & Tech assignment: **“Build a business that runs on Claude, with no AI inside it.”**
+Purchase approvals for multi-location businesses, run from Claude.
+
+[![Live App](https://img.shields.io/badge/Live_App-Open-6556d9?style=for-the-badge)](https://fynlo-so46.onrender.com)
+[![MCP Endpoint](https://img.shields.io/badge/MCP-Connect-111827?style=for-the-badge)](#-try-it-in-2-minutes)
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Node](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-111827)
+![No AI inside](https://img.shields.io/badge/AI_inside-none-success)
+
+*Built for the Volopay Product & Tech assignment: "Build a business that runs on Claude, with no AI inside it."*
+
+</div>
+
+![Fynlo dashboard](docs/dashboard.png)
 
 ---
 
-## How it works
+## 💡 The problem
 
-1. **Submit** — An outlet manager submits purchase bill details.
-2. **Check** — Fynlo checks the vendor, invoice number and outlet against existing records.
-3. **Review** — A new bill enters the pending queue for head-office review.
-4. **Decide** — The reviewer approves the bill or returns it with a correction note.
-5. **Resubmit** — The outlet can submit corrected details for another review.
+Businesses with many outlets need head office to see and approve what each location buys. When bills travel through chats and calls, it is easy to lose track of what is pending, why a bill was sent back, or whether it was already submitted.
 
-## The Claude + MCP approach
+## ✅ The solution
 
-Fynlo contains **no AI model, AI API call or AI API key**. Its business rules and workflow are ordinary application code.
+| Who | Does what |
+|---|---|
+| 🏪 **Outlet manager** | Shares a bill with Claude and says which outlet it is for |
+| 🤖 **Claude** | Reads the details and calls Fynlo |
+| ⚙️ **Fynlo** | Validates, checks for duplicates and queues the bill |
+| 🏢 **Head office** | Approves it, or returns it with a note |
 
-Claude acts as the conversational interface. It can interpret an invoice shared in a Claude conversation and pass the extracted fields to Fynlo using the Model Context Protocol (MCP). Fynlo validates the request, checks for duplicates and updates its records.
+**Why not just Claude?** A chat ends. Fynlo keeps one shared queue, so one person can submit and another can decide later.
 
-```text
-Invoice / User request
-        |
-        v
-      Claude
-  (understands request)
-        |
-        | MCP tool call
-        v
-   Fynlo MCP server
-        |
-        v
- Fynlo application logic
-   |       |        |
-   |       |        +--> Duplicate check
-   |       +-----------> Approval workflow
-   +-------------------> Bill records
-        |
-        v
-   Fynlo dashboard
+## 🔄 How it works
+
+```mermaid
+flowchart LR
+    A[📄 Bill] --> B[Claude]
+    B -->|MCP tool call| C{Duplicate?}
+    C -->|Yes| D[⛔ Not created]
+    C -->|No| E[🕒 Pending]
+    E --> F{Head office}
+    F -->|Approve| G[✅ Approved]
+    F -->|Return with note| H[↩️ Returned]
+    H -->|Fix and resubmit| C
 ```
 
-## Core features
+> Returned bills appear under the **Rejected** tab in the dashboard.
 
-| Feature | What it does |
+## ✨ Features
+
+- **Submit from Claude** or from the dashboard's **New bill** form
+- **Approval queue** with search and status tabs
+- **Approve or return** with a correction note
+- **Resubmit** a corrected bill through Claude
+- **Duplicate blocking** on vendor + invoice number + outlet (case-insensitive)
+- **Live refresh:** the dashboard updates every 5 seconds
+
+![Reviewing a bill](docs/review.png)
+
+## 🧠 No AI inside
+
+Fynlo has **no AI model, AI API call or AI API key**. Claude, running on the user's own account, reads the bill. Fynlo only validates, stores and displays it using ordinary code.
+
+```text
+Claude (user's account)  ──MCP──▶  Fynlo server  ──▶  Records  ◀──  Dashboard
+   understands the bill            applies rules                   human decides
+```
+
+## 🚀 Try it in 2 minutes
+
+> ⏳ The app runs on a free server. The first load after a quiet spell can take about a minute.
+
+1. In Claude, open **Settings → Connectors → Add custom connector**.
+2. Name it `Fynlo` and paste:
+   ```text
+   https://fynlo-so46.onrender.com/mcp
+   ```
+3. Enable it in a chat and try these in order:
+
+| # | Say to Claude | What happens |
+|---|---|---|
+| 1 | *Submit a bill to Fynlo: Velachery outlet, Fresh Dairy Co, invoice FD-2041, 23 Dec 2026, ₹4,200* | A pending bill is created |
+| 2 | *Submit that same bill again* | Blocked as a duplicate |
+| 3 | *Return it with the note "Attach the itemised bill"* | It is marked returned |
+| 4 | *Resubmit it with the note "Itemised bill checked"* | It is pending again |
+| 5 | *Approve it* | It is approved |
+
+If FD-2041 already exists, use a new invoice number. Watch the changes on the **[dashboard](https://fynlo-so46.onrender.com)**. No login is needed.
+
+## 🧰 MCP tools
+
+| Tool | What it does |
 |---|---|
-| Bill submission | Records outlet, vendor, invoice number, date, amount and category. |
-| Approval queue | Gives head office a central view of submitted bills. |
-| Approve / return | Approves a bill or returns it with a correction comment. |
-| Resubmission | Allows corrected bill details to be submitted again. |
-| Duplicate detection | Prevents a matching invoice from being created twice. |
-| Claude integration | Lets Claude operate the workflow through MCP tools. |
+| `submit_bill` | Submits a bill after a duplicate check |
+| `list_bills` | Lists bills, filtered by outlet or status |
+| `get_bill` | Fetches one bill by its Fynlo ID |
+| `approve_bill` | Approves a bill |
+| `return_bill` | Returns a bill with a comment |
+| `resubmit_bill` | Sends corrected details back for review |
 
-**Duplicate rule:** Fynlo flags a bill when the **vendor + invoice number + outlet** match an existing record (case-insensitive). This is duplicate prevention, not fraud detection.
+## 🛠️ Tech stack
 
-## MCP tools
-
-Claude can use these six Fynlo tools:
-
-| Tool | Action |
+| Layer | Technology |
 |---|---|
-| `submit_bill` | Submit a bill; check for duplicates first. |
-| `list_bills` | List bills, optionally filtered by outlet or status. |
-| `get_bill` | Retrieve a bill by its Fynlo ID. |
-| `approve_bill` | Approve a bill. |
-| `return_bill` | Return a bill with a correction comment. |
-| `resubmit_bill` | Resubmit corrected details after a return. |
+| Frontend | React, Vite, Lucide |
+| Backend | Node.js, Express |
+| MCP | Model Context Protocol SDK (Streamable HTTP and stdio) |
+| Validation | Zod (MCP tool inputs) |
+| Storage | JSON file |
+| Hosting | Render |
 
-## Connect Claude to the live Fynlo server
+## 💻 Run locally
 
-Use a Claude client that supports custom remote MCP connectors.
-
-1. Open **Claude → Settings → Connectors**.
-2. Add a **custom connector**.
-3. Name it `Fynlo-mcp`.
-4. Enter this server URL: **`https://fynlo-so46.onrender.com/mcp`**
-5. Complete the connection, then enable Fynlo-mcp in a chat.
-6. Try this prompt:
-
-   > Use Fynlo-mcp to list all purchase bills. Show each bill's ID, outlet, vendor, invoice number, amount and status.
-
-**More prompts to try**
-- “Submit this invoice to Fynlo for the Velachery outlet.”
-- “Check whether this invoice already exists before submitting it.”
-- “Show pending bills for the Adyar outlet.”
-- “Return bill FYN-1048 and ask the outlet to attach the itemised bill.”
-- “Approve bill FYN-1048.”
-
-## Run locally
-
-**Requirements:** Node.js 20+ and npm.
+Requires Node.js 20+.
 
 ```bash
-# Install dependencies
+git clone https://github.com/Eshna08/fynlo.git
+cd fynlo
 npm install
-
-# Start the frontend and API
 npm run dev
 ```
 
-Open **http://localhost:5173**. The API runs on **http://localhost:3001**.
+Open **http://localhost:5173** (API on port 3001). For production: `npm run build && npm start`.
 
-To create and run the production build:
+<details>
+<summary><b>Connect Claude Desktop to a local copy</b></summary>
 
-```bash
-npm run build
-npm start
+Add this to `claude_desktop_config.json`, using your own path, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "fynlo": {
+      "command": "node",
+      "args": ["C:\\path\\to\\fynlo\\server\\mcp.js"]
+    }
+  }
+}
 ```
 
-The Express server serves the built frontend and API. It listens on the `PORT` environment variable (default: `3001`).
+The local server keeps its own data, separate from the live app.
+</details>
 
-### Optional: connect Claude Desktop locally
-
-The repository includes a local stdio MCP entry point at `server/mcp.js`.
-
-1. Open Claude Desktop's configuration file. On Windows, the usual location is `%APPDATA%\\Claude\\claude_desktop_config.json`.
-2. Add the following entry, replacing the example path with the full path to your own `server/mcp.js` file:
-
-   ```json
-   {
-     "mcpServers": {
-       "fynlo": {
-         "command": "node",
-         "args": ["C:\\Users\\YOURNAME\\Downloads\\fynlo\\server\\mcp.js"]
-       }
-     }
-   }
-   ```
-
-3. Save the file and restart Claude Desktop.
-
-Keep any existing MCP server entries in the configuration. The local stdio server and hosted remote MCP server are separate connections and use separate data environments.
-
-## Deployment
-
-The live app is hosted on Render as one Node web service.
-
-| Setting | Value |
-|---|---|
-| Build command | `npm install && npm run build` |
-| Start command | `npm start` |
-| App URL | [fynlo-so46.onrender.com](https://fynlo-so46.onrender.com) |
-| MCP URL | [fynlo-so46.onrender.com/mcp](https://fynlo-so46.onrender.com/mcp) |
-
-The same service serves the React dashboard, REST API and Streamable HTTP MCP endpoint.
-
-## Tech stack
-
-- **Frontend:** React, Vite, Lucide React
-- **Backend:** Node.js, Express
-- **MCP:** Model Context Protocol SDK (Streamable HTTP + stdio)
-- **Validation:** Zod
-- **MVP storage:** JSON file
-- **Hosting:** Render
-
-## Project structure
+## 📁 Project structure
 
 ```text
 fynlo/
-├── client/              # React user interface
+├── client/src/          React dashboard
 ├── server/
-│   ├── api.js           # REST API and remote MCP endpoint
-│   ├── mcp-server.js    # Shared MCP tool definitions
-│   ├── mcp.js           # Local stdio MCP entry point
-│   ├── store.js         # Bill storage and business rules
-│   └── data.json        # Runtime data file
-├── index.html
-├── package.json
+│   ├── api.js           REST API and remote MCP endpoint
+│   ├── mcp-server.js    MCP tool definitions
+│   ├── mcp.js           Local stdio entry point
+│   └── store.js         Storage and business rules
+├── docs/                Screenshots
 └── vite.config.js
 ```
 
-## Demo walkthrough
+## ⚠️ MVP limits
 
-For a quick product demonstration:
+- No login or roles, and the MCP endpoint is open. **Use sample data only.**
+- Data is stored in a JSON file and may reset when the free server restarts.
+- Bill details cannot be edited in the dashboard yet; corrections go through Claude.
+- Dashboard names, the header date and some sidebar items are demo placeholders.
 
-1. Open the live dashboard and show the bill queue.
-2. Submit a new bill and show it appear as pending.
-3. Approve a bill or return it with a correction comment.
-4. In Claude, ask Fynlo-mcp to list the live bills.
-5. Ask Claude to submit an invoice that already exists.
-6. Show the duplicate match and confirm that no second bill was created.
+## 🗺️ Next steps
 
-## MVP scope and important notes
-
-- This is a working demonstration MVP, not a production financial system.
-- There is no user authentication, role-based access control or multi-tenant isolation.
-- The hosted MCP endpoint is currently unauthenticated. **Do not submit confidential, personal or real financial documents.**
-- The app uses JSON-file storage. Render's free instances do not provide persistent disks, so demo data may be lost after a restart or redeployment.
-- For production use, add authentication and connect a managed database with durable storage.
-- Claude handles invoice interpretation outside Fynlo. Fynlo itself does not run OCR or an AI model.
+Login and roles · a managed database · editing in the dashboard · outlet budgets
 
 ---
 
-**Fynlo — from outlet bill to head-office decision, in one workflow.**
+<div align="center">
+
+**Fynlo** · Built by [Eshna](https://github.com/Eshna08)
+
+</div>
