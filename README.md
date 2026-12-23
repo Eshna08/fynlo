@@ -18,7 +18,7 @@ Purchase approvals for multi-location businesses, run from Claude.
 
 </div>
 
-![Fynlo dashboard](docs/dashboard.png)
+
 
 ---
 
